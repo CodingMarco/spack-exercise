@@ -2,7 +2,10 @@ FROM ubuntu:20.04
 
 ENV DEBIAN_FRONTEND noninteractive
 
-RUN apt-get update && apt-get install -y apt-utils vim tmux htop git curl wget cmake build-essential sudo python3 python-is-python3 pkg-config python3-openssl bash gzip file openssl gnupg nano
+# as archive.ubuntu.com is extremely slow right now...
+RUN sed -i 's|http://archive\.ubuntu\.com/ubuntu|http://ftp.fau.de/ubuntu|g' /etc/apt/sources.list
+
+RUN apt-get update && apt-get install -y apt-utils neovim tmux htop git curl wget cmake build-essential sudo python3 python-is-python3 pkg-config python3-openssl bash gzip file openssl gnupg nano
 RUN apt-get install -y libboost-filesystem-dev libboost-container-dev
 
 # Cleanup
@@ -29,6 +32,8 @@ RUN echo "$USER_NAME" ALL=\(root\) NOPASSWD:ALL > "/etc/sudoers.d/$USER_NAME" &&
 
 USER "$USER_NAME"
 WORKDIR "$USER_HOME"
+
+RUN mkdir -p ${USER_HOME}/.config/nvim && echo "set mouse=" > ${USER_HOME}/.config/nvim/init.vim
 
 ENV USER "$USER_NAME"
 ENV LD_LIBRARY_PATH /usr/local/lib:"${LD_LIBRARY_PATH}"
